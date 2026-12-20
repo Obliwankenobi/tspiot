@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Отчёт: окончание подписки ТСПИОТ</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#111827; --panel2:#1f2937; --text:#e5e7eb;
+    --muted:#9ca3af; --accent:#38bdf8; --warn:#f59e0b; --crit:#ef4444;
+    --ok:#22c55e; --border:#374151;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.4;
+  }
+  header{padding:20px 24px; border-bottom:1px solid var(--border);
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
+  h1{font-size:18px; margin:0}
+  .muted{color:var(--muted); font-size:13px}
+  main{padding:20px 24px; max-width:1400px; margin:0 auto}
+  .drop{
+    border:2px dashed var(--border); border-radius:12px; padding:28px;
+    text-align:center; background:var(--panel); cursor:pointer; transition:.15s;
+  }
+  .drop.hover{border-color:var(--accent); background:#0b1220}
+  .drop input{display:none}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 14px;
+    border-radius:8px; border:1px solid var(--border); background:var(--panel2);
+    color:var(--text); cursor:pointer; font-size:14px;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent); color:#001018; border-color:transparent; font-weight:600}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px}
+  .card .num{font-size:26px; font-weight:700; margin-top:4px}
+  .card.crit .num{color:var(--crit)}
+  .card.warn .num{color:var(--warn)}
+  .card.ok .num{color:var(--ok)}
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0}
+  input[type="search"], select{
+    background:var(--panel2); color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; font-size:14px; min-width:180px;
+  }
+  .table-wrap{overflow:auto; border:1px solid var(--border); border-radius:12px}
+  table{border-collapse:collapse; width:100%; font-size:13px}
+  th,td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
+  th{background:var(--panel2); position:sticky; top:0; z-index:1; cursor:pointer; user-select:none}
+  th .arrow{opacity:.5; font-size:11px}
+  tr:hover td{background:#0b1220}
+  .pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600}
+  .pill.crit{background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.4)}
+  .pill.warn{background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.4)}
+  .pill.ok{background:rgba(34,197,94,.15); color:#86efac; border:1px solid rgba(34,197,94,.4)}
+  .num-cell{text-align:right; font-variant-numeric:tabular-nums}
+  .hidden{display:none}
+  footer{padding:18px 24px; color:var(--muted); font-size:12px; border-top:1px solid var(--border); margin-top:30px}
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Отчёт: окончание подписки ТСПИОТ</h1>
+    <div class="muted">Загрузите CSV выгрузки — отчёт строится локально в браузере</div>
+  </div>
+  <div class="row">
+    <button class="btn" id="btnDemo" type="button">Загрузить пример</button>
+    <button class="btn primary" id="btnExport" type="button" disabled>Скачать отчёт CSV</button>
+  </div>
+</header>
+
+<main>
+  <div class="drop" id="drop">
+    <input type="file" id="file" accept=".csv,text/csv" />
+    <div style="font-size:15px; font-weight:600; margin-bottom:6px">Перетащите CSV сюда или нажмите для выбора</div>
+    <div class="muted">Ожидаемые колонки: ИНН, Наименование клиента, Контактное лицо, Телефон, «Пакеты истекают», «Пакеты закончились», «Задач в работе», «Создать задач»</div>
+  </div>
+
+  <div class="cards" id="cards">
+    <div class="card crit"><div class="muted">Пакеты закончились</div><div class="num" id="cEnded">—</div></div>
+    <div class="card warn"><div class="muted">Пакеты истекают</div><div class="num" id="cExpiring">—</div></div>
+    <div class="card"><div class="muted">Всего клиентов в файле</div><div class="num" id="cTotal">—</div></div>
+    <div class="card"><div class="muted">Пакетов истекает (сумма)</div><div class="num" id="cExpSum">—</div></div>
+    <div class="card"><div class="muted">Пакетов закончилось (сумма)</div><div class="num" id="cEndSum">—</div></div>
+    <div class="card ok"><div class="muted">Задач в работе (у проблемных)</div><div class="num" id="cTasks">—</div></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Поиск: клиент, ИНН, контакт, телефон…" />
+    <select id="filter">
+      <option value="all">Все проблемные (истекают + закончились)</option>
+      <option value="ended">Только «закончились»</option>
+      <option value="expiring">Только «истекают»</option>
+    </select>
+    <select id="sort">
+      <option value="status">Сортировка: статус</option>
+      <option value="ended">Сортировка: закончились ↓</option>
+      <option value="expiring">Сортировка: истекают ↓</option>
+      <option value="name">Сортировка: наименование</option>
+    </select>
+    <span class="muted" id="shownInfo"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th data-k="status">Статус <span class="arrow">↕</span></th>
+          <th data-k="name">Наименование клиента <span class="arrow">↕</span></th>
+          <th data-k="inn">ИНН <span class="arrow">↕</span></th>
+          <th data-k="contact">Контактное лицо <span class="arrow">↕</span></th>
+          <th data-k="phone">Телефон <span class="arrow">↕</span></th>
+          <th data-k="expiring" class="num-cell">Истекают <span class="arrow">↕</span></th>
+          <th data-k="ended" class="num-cell">Закончились <span class="arrow">↕</span></th>
+          <th data-k="tasks" class="num-cell">Задач в работе <span class="arrow">↕</span></th>
+          <th data-k="create" class="num-cell">Создать задач <span class="arrow">↕</span></th>
+          <th data-k="cams" class="num-cell">Касс с ЕСМ <span class="arrow">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="muted" id="empty" style="margin-top:10px"></div>
+</main>
+
+<footer>
+  Логика отчёта: клиент попадает в отчёт, если «Пакеты истекают» &gt; 0 или «Пакеты закончились» &gt; 0.
+  Приоритет статуса: «закончились» → «истекают». Файл не загружается на сервер — всё считается в браузере.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const state = { rows: [], filtered: [], sortKey: "status", sortDir: -1 };
+
+  const $ = (id) => document.getElementById(id);
+  const drop = $("drop"), fileInput = $("file");
+
+  // ---------- Парсер CSV (разделитель ; , поддержка кавычек и BOM) ----------
+  function parseCSV(text){
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++){
+      const ch = text[i];
+      if (inQuotes){
+        if (ch === '"'){
+          if (text[i+1] === '"'){ cell += '"'; i++; }
+          else inQuotes = false;
+        } else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ';'){ row.push(cell); cell = ""; }
+        else if (ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ""; }
+        else if (ch === '\r'){ /* skip */ }
+        else cell += ch;
+      }
+    }
+    if (cell.length || row.length){ row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => c.trim() !== ""));
+  }
+
+  function normHeader(s){
+    return String(s).toLowerCase()
+      .replace(/ё/g,"е")
+      .replace(/[^a-zа-я0-9]+/g,"")
+      .trim();
+  }
+
+  function buildHeaderMap(header){
+    const map = {};
+    header.forEach((h, i) => { map[normHeader(h)] = i; });
+    const find = (...keys) => {
+      for (const k of keys){
+        const nk = normHeader(k);
+        if (nk in map) return map[nk];
+      }
+      // частичное совпадение
+      for (const k of keys){
+        const nk = normHeader(k);
+        for (const h in map){
+          if (h.includes(nk)) return map[h];
+        }
+      }
+      return -1;
+    };
+    return {
+      inn: find("ИНН"),
+      name: find("Наименование клиента", "Наименование"),
+      contact: find("Контактное лицо", "Контакт"),
+      phone: find("Телефон"),
+      expiring: find("Пакеты истекают", "истекают"),
+      ended: find("Пакеты закончились", "закончились"),
+      tasks: find("Задач в работе", "Задач"),
+      create: find("Создать задач", "Создать"),
+      cams: find("Касс с ЕСМ", "ЕСМ"),
+      notApplied: find("Не применены"),
+      autoActivated: find("Автоактивированы")
+    };
+  }
+
+  function toInt(v){
+    if (v === undefined || v === null) return 0;
+    const s = String(v).replace(/\s/g,"").replace(",",".").replace(/[^\d.-]/g,"");
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? Math.round(n) : 0;
+  }
+
+  function cleanPhone(v){
+    return String(v || "").replace(/^'/, "").trim();
+  }
+
+  function loadText(text){
+    const rows = parseCSV(text);
+    if (!rows.length) { alert("Файл пуст или не распознан."); return; }
+    const header = rows[0];
+    const map = buildHeaderMap(header);
+    if (map.name === -1 && map.inn === -1){
+      alert("Не найдены колонки «Наименование клиента» / «ИНН». Проверьте формат файла.");
+      return;
+    }
+    const data = [];
+    for (let r = 1; r < rows.length; r++){
+      const row = rows[r];
+      const get = (idx) => idx >= 0 ? (row[idx] ?? "") : "";
+      const name = String(get(map.name)).trim();
+      const inn = String(get(map.inn)).replace(/^'/, "").trim();
+      if (!name && !inn) continue;
+      const expiring = toInt(get(map.expiring));
+      const ended = toInt(get(map.ended));
+      const tasks = toInt(get(map.tasks));
+      const create = toInt(get(map.create));
+      const cams = toInt(get(map.cams));
+      let status = "ok";
+      if (ended > 0) status = "crit";
+      else if (expiring > 0) status = "warn";
+      data.push({
+        inn, name,
+        contact: String(get(map.contact)).trim(),
+        phone: cleanPhone(get(map.phone)),
+        expiring, ended, tasks, create, cams, status
+      });
+    }
+    state.rows = data;
+    render();
+  }
+
+  // ---------- Рендер ----------
+  function matches(r, q){
+    if (!q) return true;
+    const s = (r.name + " " + r.inn + " " + r.contact + " " + r.phone).toLowerCase();
+    return s.includes(q);
+  }
+
+  function statusWeight(r){
+    return r.status === "crit" ? 2 : r.status === "warn" ? 1 : 0;
+  }
+
+  function applyFilters(){
+    const q = $("search").value.trim().toLowerCase();
+    const f = $("filter").value;
+    let list = state.rows.filter(r => matches(r, q));
+    if (f === "ended") list = list.filter(r => r.ended > 0);
+    else if (f === "expiring") list = list.filter(r => r.expiring > 0 && r.ended === 0);
+    else list = list.filter(r => r.ended > 0 || r.expiring > 0);
+    return list;
+  }
+
+  function sortList(list){
+    const k = state.sortKey, dir = state.sortDir;
+    return list.slice().sort((a, b) => {
+      let va, vb;
+      if (k === "status"){ va = statusWeight(a); vb = statusWeight(b); }
+      else if (k === "name"){ va = a.name.toLowerCase(); vb = b.name.toLowerCase(); }
+      else if (k === "inn"){ va = a.inn; vb = b.inn; }
+      else if (k === "contact"){ va = (a.contact||"").toLowerCase(); vb = (b.contact||"").toLowerCase(); }
+      else if (k === "phone"){ va = a.phone; vb = b.phone; }
+      else { va = a[k] || 0; vb = b[k] || 0; }
+      if (va < vb) return -1 * dir;
+      if (va > vb) return 1 * dir;
+      return 0;
+    });
+  }
+
+  function esc(s){
+    return String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+  }
+
+  function render(){
+    const problem = state.rows.filter(r => r.ended > 0 || r.expiring > 0);
+    $("cEnded").textContent = state.rows.filter(r => r.ended > 0).length;
+    $("cExpiring").textContent = state.rows.filter(r => r.expiring > 0 && r.ended === 0).length;
+    $("cTotal").textContent = state.rows.length;
+    $("cExpSum").textContent = state.rows.reduce((s,r)=>s+r.expiring,0);
+    $("cEndSum").textContent = state.rows.reduce((s,r)=>s+r.ended,0);
+    $("cTasks").textContent = problem.reduce((s,r)=>s+r.tasks,0);
+    $("btnExport").disabled = problem.length === 0;
+
+    let list = applyFilters();
+    list = sortList(list);
+    state.filtered = list;
+
+    const tbody = $("tbody");
+    tbody.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (const r of list){
+      const tr = document.createElement("tr");
+      const badge = r.status === "crit"
+        ? '<span class="pill crit">закончились</span>'
+        : '<span class="pill warn">истекают</span>';
+      tr.innerHTML = `
+        <td>${badge}</td>
+        <td>${esc(r.name)}</td>
+        <td>${esc(r.inn)}</td>
+        <td>${esc(r.contact)}</td>
+        <td>${esc(r.phone)}</td>
+        <td class="num-cell">${r.expiring}</td>
+        <td class="num-cell">${r.ended}</td>
+        <td class="num-cell">${r.tasks}</td>
+        <td class="num-cell">${r.create}</td>
+        <td class="num-cell">${r.cams}</td>`;
+      frag.appendChild(tr);
+    }
+    tbody.appendChild(frag);
+
+    $("shownInfo").textContent = `Показано: ${list.length} из ${problem.length} проблемных`;
+    $("empty").textContent = list.length ? "" : (state.rows.length ? "Нет строк по выбранному фильтру." : "");
+  }
+
+  // ---------- Экспорт CSV ----------
+  function exportCSV(){
+    const list = state.filtered.length ? state.filtered : sortList(applyFilters());
+    if (!list.length){ alert("Нет данных для экспорта."); return; }
+    const cols = [
+      ["Статус", r => r.status === "crit" ? "Пакеты закончились" : "Пакеты истекают"],
+      ["Наименование клиента", r => r.name],
+      ["ИНН", r => r.inn],
+      ["Контактное лицо", r => r.contact],
+      ["Телефон", r => r.phone],
+      ["Пакеты истекают", r => r.expiring],
+      ["Пакеты закончились", r => r.ended],
+      ["Задач в работе", r => r.tasks],
+      ["Создать задач", r => r.create],
+      ["Касс с ЕСМ", r => r.cams]
+    ];
+    const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const lines = [cols.map(c => q(c[0])).join(";")];
+    for (const r of list) lines.push(cols.map(c => q(c[1](r))).join(";"));
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const d = new Date();
+    const stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    a.href = url;
+    a.download = `tspiot-expiry-report-${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- События ----------
+  drop.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => loadText(String(reader.result));
+    reader.readAsText(f, "utf-8");
+  });
+  ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.add("hover");
+  }));
+  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.remove("hover");
+  }));
+  drop.addEventListener("drop", (e) => {
+    const f = e.dataTransfer.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => loadText(String(reader.result));
+    reader.readAsText(f, "utf-8");
+  });
+
+  $("search").addEventListener("input", render);
+  $("filter").addEventListener("change", render);
+  $("sort").addEventListener("change", (e) => {
+    const v = e.target.value;
+    state.sortKey = v;
+    state.sortDir = (v === "name" || v === "inn") ? 1 : -1;
+    render();
+  });
+  document.querySelectorAll("#tbl th").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.k;
+      if (state.sortKey === k) state.sortDir *= -1;
+      else { state.sortKey = k; state.sortDir = (k === "name" || k === "inn" || k === "contact" || k === "phone") ? 1 : -1; }
+      render();
+    });
+  });
+  $("btnExport").addEventListener("click", exportCSV);
+
+  // Демо-данные (фрагмент из примера) — чтобы проверить страницу без файла
+  $("btnDemo").addEventListener("click", () => {
+    const demo = `"ИНН";"Наименование клиента";"Контактное лицо";"Телефон";"Не применены";"Автоактивированы";"Касс с ЕСМ";"Задач в работе";"Создать задач";"Пакеты истекают";"Пакеты закончились"
+'3843003466';"ЧРПО";"Стрелочных Надежда Васильевна";'79086541021';"1";"0";"4";"0";"2";"0";"0"
+'7536985200';"ЧГО ""ВДПО""";"Вологдин Евгений Геннадьевич";'79144443525';"1";"0";"0";"0";"1";"0";"0"
+'3812073921';"ООО ""ТИМБЕРМАШ БАЙКАЛ""";"Болдаков Виктор Игоревич";'79025481512';"1";"0";"8";"4";"2";"0";"0"
+'3811449875';"ООО ""ТВОЙ ДРУГ""";"Бубнов Кирилл Александрович";'79647458863';"1";"0";"25";"0";"1";"0";"0"
+'0323368881';"ООО ""БАРИС-ФУД""";"Аюшиев Вячеслав Дашиевич";'79914270927';"2";"2";"44";"0";"37";"0";"0"
+'0323108121';"ООО ""БАРИС-ПРОДУКТЫ""";"Аюшиев Вячеслав Дашиевич";'79913694768';"0";"0";"21";"0";"16";"0";"0"`;
+    loadText(demo);
+  });
+})();
+</script>
+</body>
+</html>
