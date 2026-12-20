@@ -3,104 +3,108 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Отчёт: окончание подписки ТСПИОТ (по дате лицензии)</title>
+<title>Проверка окончаний ФН и подписок</title>
 <style>
   :root{
-    --bg:#0b1020; --bg2:#0f1628; --panel:#111a2e; --panel2:#16213a;
-    --text:#e8eefc; --muted:#8fa0c0; --accent:#5cc8ff; --accent2:#7c5cff;
-    --warn:#ffb020; --crit:#ff5c7a; --ok:#3ddc97; --border:#22304d;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --bg:#ffffff; --panel:#ffffff; --panel2:#f7f9fc;
+    --text:#1f2937; --muted:#6b7280; --accent:#2563eb;
+    --warn:#b45309; --crit:#dc2626; --ok:#15803d; --border:#e5e7eb;
+    --shadow:0 1px 2px rgba(0,0,0,.04);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
     margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-    color:var(--text); line-height:1.45; min-height:100vh;
-    background:
-      radial-gradient(1200px 600px at 10% -10%, rgba(92,200,255,.12), transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, rgba(124,92,255,.12), transparent 60%),
-      linear-gradient(180deg, var(--bg), var(--bg2));
+    color:var(--text); line-height:1.45; min-height:100vh; background:var(--bg);
   }
-  .wrap{max-width:1400px; margin:0 auto; padding:24px 20px 40px}
-  header{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:18px}
-  h1{font-size:20px; margin:0; letter-spacing:.2px}
-  .sub{color:var(--muted); font-size:13px; margin-top:4px}
+  .wrap{max-width:1200px; margin:0 auto; padding:24px 20px 40px}
+  h1{font-size:18px; margin:0 0 4px; font-weight:600}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:18px}
   .panel{
-    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
-    border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:16px;
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; box-shadow:var(--shadow); padding:16px; margin-bottom:14px;
   }
   .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
   .btn{
-    display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px;
-    border:1px solid var(--border); background:linear-gradient(180deg, var(--panel2), var(--panel));
-    color:var(--text); cursor:pointer; font-size:14px; transition:.15s ease;
+    display:inline-flex; align-items:center; gap:8px; padding:8px 14px;
+    border-radius:8px; border:1px solid var(--border); background:#fff;
+    color:var(--text); cursor:pointer; font-size:14px; transition:.12s;
   }
-  .btn:hover{border-color:var(--accent); transform:translateY(-1px)}
-  .btn.primary{background:linear-gradient(180deg, var(--accent), #3aa8e0); color:#04121e; border-color:transparent; font-weight:700}
-  .btn.primary:hover{filter:brightness(1.05)}
-  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .btn.primary{background:var(--accent); color:#fff; border-color:var(--accent); font-weight:500}
+  .btn.primary:hover{filter:brightness(1.05); color:#fff}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
   .drop{
-    border:2px dashed var(--border); border-radius:14px; padding:26px; text-align:center;
-    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
-    cursor:pointer; transition:.15s ease;
+    border:1px dashed var(--border); border-radius:10px; padding:22px;
+    text-align:center; background:var(--panel2); cursor:pointer;
   }
-  .drop.hover{border-color:var(--accent); background:rgba(92,200,255,.06)}
+  .drop.hover{border-color:var(--accent); background:#eef4ff}
   .drop input{display:none}
-  .drop .big{font-size:15px; font-weight:600; margin-bottom:6px}
-  .file-info{font-size:13px; color:var(--muted); margin-top:10px}
-  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0}
-  .card{
-    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
-    border:1px solid var(--border); border-radius:14px; padding:14px; box-shadow:var(--shadow);
-  }
-  .card .label{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px}
-  .card .num{font-size:28px; font-weight:800; margin-top:6px}
+  .drop .big{font-size:14px; font-weight:500; margin-bottom:6px}
+  .file-info{font-size:13px; color:var(--muted); margin-top:8px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px; margin:16px 0}
+  .card{border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:#fff}
+  .card .label{color:var(--muted); font-size:12px}
+  .card .num{font-size:24px; font-weight:700; margin-top:4px}
   .card.crit .num{color:var(--crit)}
   .card.warn .num{color:var(--warn)}
   .card.ok .num{color:var(--ok)}
   .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0}
   input[type="search"], select{
-    background:var(--panel2); color:var(--text); border:1px solid var(--border);
-    border-radius:10px; padding:9px 12px; font-size:14px; min-width:200px; outline:none; transition:.15s ease;
+    background:#fff; color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; font-size:14px; min-width:180px; outline:none;
   }
-  input[type="search"]:focus, select:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(92,200,255,.15)}
+  input[type="search"]:focus, select:focus{border-color:var(--accent)}
   .muted{color:var(--muted); font-size:13px}
-  .table-wrap{
-    overflow:auto; border:1px solid var(--border); border-radius:14px;
-    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
-    box-shadow:var(--shadow);
-  }
+  .table-wrap{overflow:auto; border:1px solid var(--border); border-radius:10px; background:#fff}
   table{border-collapse:collapse; width:100%; font-size:13px}
-  th,td{padding:9px 12px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
-  th{background:rgba(22,33,58,.9); position:sticky; top:0; z-index:1; cursor:pointer; user-select:none; color:#cfe0ff; font-weight:600}
-  th .arrow{opacity:.5; font-size:11px}
-  tr:hover td{background:rgba(92,200,255,.05)}
-  .pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700}
-  .pill.crit{background:rgba(255,92,122,.15); color:#ffb3c1; border:1px solid rgba(255,92,122,.45)}
-  .pill.warn{background:rgba(255,176,32,.15); color:#ffd58a; border:1px solid rgba(255,176,32,.45)}
-  .pill.ok{background:rgba(61,220,151,.15); color:#9ff0cf; border:1px solid rgba(61,220,151,.45)}
+  th,td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
+  th{background:var(--panel2); position:sticky; top:0; z-index:1; cursor:pointer; color:#374151; font-weight:600}
+  tr:hover td{background:#f9fafb}
+  .pill{display:inline-block; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600}
+  .pill.crit{background:#fee2e2; color:#991b1b}
+  .pill.warn{background:#fef3c7; color:#92400e}
+  .pill.ok{background:#dcfce7; color:#166534}
   .num-cell{text-align:right; font-variant-numeric:tabular-nums}
-  footer{padding:18px 0 0; color:var(--muted); font-size:12px; margin-top:24px}
+  footer{padding:16px 0 0; color:var(--muted); font-size:12px; margin-top:20px}
+
+  .dash-grid{display:grid; grid-template-columns:1.2fr 1fr; gap:12px; margin:16px 0}
+  @media (max-width:900px){ .dash-grid{grid-template-columns:1fr} }
+  .chart-box{border:1px solid var(--border); border-radius:10px; padding:14px; background:#fff}
+  .chart-box h3{margin:0 0 10px; font-size:14px; color:#374151; font-weight:600}
+  .bars{display:flex; align-items:flex-end; gap:6px; height:170px; padding-top:8px}
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0}
+  .bar{width:100%; max-width:26px; background:var(--accent); border-radius:4px 4px 0 0; cursor:pointer}
+  .bar.warn{background:#f59e0b}
+  .bar.crit{background:#ef4444}
+  .bar-val{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .bar-lbl{font-size:10px; color:var(--muted); white-space:nowrap; transform:rotate(-45deg);
+    transform-origin:center; height:34px; display:flex; align-items:flex-end}
+  .plan-table{width:100%; font-size:13px; border-collapse:collapse}
+  .plan-table th,.plan-table td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left}
+  .plan-table th{background:var(--panel2); color:#374151; font-weight:600}
+  .plan-table td.num{text-align:right; font-variant-numeric:tabular-nums}
+  .plan-month{cursor:pointer}
+  .plan-month:hover{background:#f9fafb}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <h1>Отчёт: окончание подписки ТСПИОТ</h1>
-      <div class="sub">Загрузите CSV — файл обрабатывается локально в браузере, никуда не отправляется</div>
-    </div>
-    <div class="row">
-      <button class="btn" id="btnLoad" type="button">📂 Загрузить CSV</button>
-      <button class="btn primary" id="btnExport" type="button" disabled>Экспорт в CSV</button>
-    </div>
-  </header>
+  <h1>Проверка окончаний ФН и подписок</h1>
+  <div class="sub">Загрузите CSV — файл обрабатывается локально в браузере, никуда не отправляется</div>
 
   <div class="panel">
+    <div class="row" style="margin-bottom:10px">
+      <strong style="font-size:13px">Загрузка данных:</strong>
+      <button class="btn" id="btnLoad" type="button">📂 Загрузить CSV</button>
+      <button class="btn" id="btnReset" type="button">Сбросить</button>
+      <button class="btn primary" id="btnExport" type="button" disabled>Экспорт в CSV</button>
+    </div>
     <div class="drop" id="drop">
       <input type="file" id="file" accept=".csv,text/csv" />
       <div class="big">Перетащите CSV сюда или нажмите для выбора</div>
-      <div class="muted">Ожидаемые колонки: «Наименование компании», «ИНН», «Модель», «Наименование кассы», «Регистрационный номер», «Номер фискального накопителя», «Срок окончания фискального накопителя», «Адрес», «Код действующей подписки», «Дата активации лицензии», «Дата окончания лицензии», «Статус ЕСМ»</div>
+      <div class="muted">Колонки: «Наименование компании», «ИНН», «Модель», «Наименование кассы», «Регистрационный номер», «Номер фискального накопителя», «Срок окончания фискального накопителя», «Адрес», «Код действующей подписки», «Дата активации лицензии», «Дата окончания лицензии», «Статус ЕСМ»</div>
       <div class="file-info" id="fileInfo">файл не выбран</div>
     </div>
   </div>
@@ -114,19 +118,38 @@
     <div class="card ok"><div class="label">Действующих лицензий</div><div class="num" id="cActive">—</div></div>
   </div>
 
+  <div class="dash-grid">
+    <div class="chart-box">
+      <h3>Истечения лицензий по месяцам</h3>
+      <div class="bars" id="bars"></div>
+      <div class="muted" style="margin-top:8px">Клик по столбцу — фильтр по этому месяцу</div>
+    </div>
+    <div class="chart-box">
+      <h3>План продления по месяцам</h3>
+      <div style="max-height:240px; overflow:auto">
+        <table class="plan-table" id="planTable">
+          <thead><tr><th>Месяц</th><th class="num">Записей</th><th class="num">Компаний</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="toolbar">
-    <input type="search" id="search" placeholder="Поиск (ИНН / компания / касса / адрес)…" />
+    <strong style="font-size:13px">Месяц отбора:</strong>
+    <select id="monthSelect"><option value="">Все месяцы</option></select>
+    <strong style="font-size:13px">Отбор за месяц:</strong>
     <select id="filter">
-      <option value="problem">Проблемные (истекли + истекают в месяце)</option>
-      <option value="expired">Только истекшие</option>
-      <option value="month">Только истекают в этом месяце</option>
       <option value="all">Все записи</option>
+      <option value="fn">Окончание ФН в этом месяце</option>
+      <option value="license">Окончание подписки ОФД в этом месяце</option>
+      <option value="problem">Проблемные (истекли + истекают в месяце)</option>
+      <option value="expired">Только просроченные</option>
     </select>
-    <select id="sort">
-      <option value="date">Сортировка: дата окончания ↑</option>
-      <option value="dateDesc">Сортировка: дата окончания ↓</option>
-      <option value="company">Сортировка: компания</option>
-    </select>
+    <input type="search" id="search" placeholder="Поиск (ИНН / организация / адрес)…" />
+    <label class="muted" style="display:flex; gap:6px; align-items:center">
+      <input type="checkbox" id="onlyExpired" /> Только просроченные
+    </label>
     <span class="muted" id="shownInfo"></span>
   </div>
 
@@ -155,9 +178,8 @@
   <div class="muted" id="empty" style="margin-top:10px"></div>
 
   <footer>
-    Логика отчёта: дата окончания лицензии разбирается из формата ДД.ММ.ГГГГ.
-    «Истекла» — дата раньше сегодняшней, «истекает в этом месяце» — дата в текущем календарном месяце.
-    Файл не загружается на сервер.
+    Логика: «истекла» — дата окончания лицензии раньше сегодняшней, «истекает в этом месяце» — дата в текущем календарном месяце.
+    Месяц отбора фильтрует по дате окончания лицензии. Файл не загружается на сервер.
   </footer>
 </div>
 
@@ -165,14 +187,322 @@
 (function(){
   "use strict";
 
-  const state = { rows: [], filtered: [], sortKey: "date", sortDir: 1 };
+  const state = { rows: [], filtered: [], sortKey: "date", sortDir: 1, selectedMonth: "" };
 
   const $ = (id) => document.getElementById(id);
   const drop = $("drop"), fileInput = $("file");
 
-  // ---------- Парсер CSV (разделитель ; , кавычки, BOM) ----------
   function parseCSV(text){
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     const rows = [];
     let row = [], cell = "", inQuotes = false;
-    for (let i = 0; i < text.length;
+    for (let i = 0; i < text.length; i++){
+      const ch = text[i];
+      if (inQuotes){
+        if (ch === '"'){
+          if (text[i+1] === '"'){ cell += '"'; i++; }
+          else inQuotes = false;
+        } else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ';'){ row.push(cell); cell = ""; }
+        else if (ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ""; }
+        else if (ch === '\r'){ /* skip */ }
+        else cell += ch;
+      }
+    }
+    if (cell.length || row.length){ row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => c.trim() !== ""));
+  }
+
+  function parseDate(s){
+    if (!s) return null;
+    const m = String(s).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2]-1, +m[1]);
+    return isNaN(d) ? null : d;
+  }
+  function monthKey(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+  function monthLabel(key){
+    const [y,m] = key.split("-");
+    const names = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+    return names[+m-1] + " " + y;
+  }
+
+  function normRow(r){
+    const get = (i) => (r[i] ?? "").toString().replace(/^'/, "").trim();
+    return {
+      company: get(0), inn: get(1), model: get(2), cashName: get(3),
+      regNumber: get(4), fn: get(5), fnEnd: get(6), address: get(8),
+      subCode: get(9), licenseStart: get(11), licenseEnd: get(12), esm: get(13)
+    };
+  }
+
+  function classify(row){
+    const d = parseDate(row.licenseEnd);
+    const now = new Date();
+    if (!d) return "noDate";
+    if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) return "expired";
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) return "thisMonth";
+    return "active";
+  }
+
+  function loadCSV(text, name){
+    const rows = parseCSV(text);
+    if (!rows.length) return;
+    const dataRows = rows.slice(1).map(normRow);
+    state.rows = dataRows.map(r => ({...r, _status: classify(r)}));
+    $("fileInfo").textContent = name + " — записей: " + state.rows.length;
+    $("btnExport").disabled = false;
+    buildMonthSelect();
+    renderAll();
+  }
+
+  function monthKeys(){
+    const set = new Set();
+    state.rows.forEach(r => {
+      const d = parseDate(r.licenseEnd);
+      if (d) set.add(monthKey(d));
+    });
+    return Array.from(set).sort();
+  }
+  function buildMonthSelect(){
+    const sel = $("monthSelect");
+    sel.innerHTML = '<option value="">Все месяцы</option>';
+    monthKeys().forEach(k => {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = monthLabel(k);
+      sel.appendChild(o);
+    });
+  }
+
+  function applyFilters(){
+    const q = $("search").value.trim().toLowerCase();
+    const f = $("filter").value;
+    const m = state.selectedMonth;
+    const onlyExp = $("onlyExpired").checked;
+    let out = state.rows.filter(r => {
+      if (q){
+        const hay = [r.company, r.inn, r.cashName, r.address, r.regNumber, r.fn].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (onlyExp && r._status !== "expired") return false;
+      if (m){
+        const d = parseDate(r.licenseEnd);
+        if (!d || monthKey(d) !== m) return false;
+      }
+      if (f === "expired" && r._status !== "expired") return false;
+      if (f === "problem" && !(r._status === "expired" || r._status === "thisMonth")) return false;
+      if (f === "license"){
+        const d = parseDate(r.licenseEnd);
+        const now = new Date();
+        if (!d || d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return false;
+      }
+      if (f === "fn"){
+        const d = parseDate(r.fnEnd);
+        const now = new Date();
+        if (!d || d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return false;
+      }
+      return true;
+    });
+    const sk = state.sortKey, dir = state.sortDir;
+    out.sort((a,b) => {
+      let va, vb;
+      if (sk === "date" || sk === "dateDesc"){
+        va = parseDate(a.licenseEnd)?.getTime() ?? 0;
+        vb = parseDate(b.licenseEnd)?.getTime() ?? 0;
+        return (va - vb) * (sk === "dateDesc" ? -1 : 1);
+      }
+      if (sk === "status"){ va = a._status; vb = b._status; }
+      else { va = (a[sk]||"").toString().toLowerCase(); vb = (b[sk]||"").toString().toLowerCase(); }
+      return va < vb ? -dir : va > vb ? dir : 0;
+    });
+    state.filtered = out;
+  }
+
+  function renderCards(){
+    const r = state.rows;
+    $("cTotal").textContent = r.length;
+    $("cExpired").textContent = r.filter(x => x._status === "expired").length;
+    $("cThisMonth").textContent = r.filter(x => x._status === "thisMonth").length;
+    $("cActive").textContent = r.filter(x => x._status === "active").length;
+    $("cNoDate").textContent = r.filter(x => x._status === "noDate").length;
+    $("cCompanies").textContent = new Set(r.map(x => x.inn || x.company)).size;
+  }
+
+  function renderChart(){
+    const counts = {};
+    state.rows.forEach(r => {
+      const d = parseDate(r.licenseEnd);
+      if (!d) return;
+      const k = monthKey(d);
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    const keys = Object.keys(counts).sort();
+    const max = Math.max(1, ...Object.values(counts));
+    const bars = $("bars");
+    bars.innerHTML = "";
+    if (!keys.length){ bars.innerHTML = '<div class="muted">Нет данных с датами</div>'; return; }
+    keys.forEach(k => {
+      const v = counts[k];
+      const h = Math.max(4, Math.round(v / max * 150));
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      const bar = document.createElement("div");
+      bar.className = "bar" + (k === monthKey(new Date()) ? " warn" : "");
+      bar.style.height = h + "px";
+      bar.title = monthLabel(k) + ": " + v;
+      bar.addEventListener("click", () => {
+        state.selectedMonth = (state.selectedMonth === k) ? "" : k;
+        $("monthSelect").value = state.selectedMonth;
+        renderAll();
+      });
+      const val = document.createElement("div"); val.className = "bar-val"; val.textContent = v;
+      const lbl = document.createElement("div"); lbl.className = "bar-lbl"; lbl.textContent = monthLabel(k).replace(" ", ".");
+      col.appendChild(val); col.appendChild(bar); col.appendChild(lbl);
+      bars.appendChild(col);
+    });
+  }
+
+  function renderPlan(){
+    const map = {};
+    state.rows.forEach(r => {
+      const d = parseDate(r.licenseEnd);
+      if (!d) return;
+      const k = monthKey(d);
+      if (!map[k]) map[k] = { count: 0, companies: new Set() };
+      map[k].count++;
+      map[k].companies.add(r.inn || r.company);
+    });
+    const keys = Object.keys(map).sort();
+    const tb = $("planTable").querySelector("tbody");
+    tb.innerHTML = "";
+    keys.forEach(k => {
+      const tr = document.createElement("tr");
+      tr.className = "plan-month";
+      tr.innerHTML = `<td>${monthLabel(k)}</td><td class="num">${map[k].count}</td><td class="num">${map[k].companies.size}</td>`;
+      tr.addEventListener("click", () => {
+        state.selectedMonth = (state.selectedMonth === k) ? "" : k;
+        $("monthSelect").value = state.selectedMonth;
+        renderAll();
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  function statusPill(s){
+    if (s === "expired") return '<span class="pill crit">истекла</span>';
+    if (s === "thisMonth") return '<span class="pill warn">истекает</span>';
+    if (s === "active") return '<span class="pill ok">действует</span>';
+    return '<span class="pill">нет даты</span>';
+  }
+
+  function renderTable(){
+    const tb = $("tbody");
+    tb.innerHTML = "";
+    state.filtered.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${statusPill(r._status)}</td>
+        <td>${r.company}</td>
+        <td>${r.inn}</td>
+        <td>${r.model}</td>
+        <td>${r.cashName}</td>
+        <td>${r.regNumber}</td>
+        <td>${r.fn}</td>
+        <td>${r.fnEnd}</td>
+        <td>${r.licenseEnd}</td>
+        <td>${r.licenseStart}</td>
+        <td>${r.esm}</td>
+        <td>${r.subCode}</td>
+        <td>${r.address}</td>`;
+      tb.appendChild(tr);
+    });
+    $("shownInfo").textContent = "Показано: " + state.filtered.length + " из " + state.rows.length;
+    $("empty").textContent = state.filtered.length ? "" : "Нет записей по текущему фильтру.";
+  }
+
+  function renderAll(){
+    renderCards();
+    renderChart();
+    renderPlan();
+    applyFilters();
+    renderTable();
+  }
+
+  function exportCSV(){
+    applyFilters();
+    const rows = state.filtered;
+    const head = ["Статус","Наименование компании","ИНН","Модель","Наименование кассы","Рег. номер","Номер ФН","Срок окончания ФН","Дата окончания лицензии","Дата активации","Статус ЕСМ","Код подписки","Адрес"];
+    const statusText = (s) => s === "expired" ? "истекла" : s === "thisMonth" ? "истекает" : s === "active" ? "действует" : "нет даты";
+    const esc = (v) => {
+      v = (v ?? "").toString();
+      return /[";\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+    };
+    const lines = [head.map(esc).join(";")];
+    rows.forEach(r => {
+      lines.push([
+        statusText(r._status), r.company, r.inn, r.model, r.cashName, r.regNumber,
+        r.fn, r.fnEnd, r.licenseEnd, r.licenseStart, r.esm, r.subCode, r.address
+      ].map(esc).join(";"));
+    });
+    const csv = "\uFEFF" + lines.join("\r\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "plan-prodleniya-" + (state.selectedMonth || "all") + ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function resetAll(){
+    $("search").value = "";
+    $("filter").value = "all";
+    $("onlyExpired").checked = false;
+    $("monthSelect").value = "";
+    state.selectedMonth = "";
+    state.sortKey = "date"; state.sortDir = 1;
+    renderAll();
+  }
+
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("hover"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("hover"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault(); drop.classList.remove("hover");
+    const f = e.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+  fileInput.addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (f) readFile(f);
+  });
+  function readFile(f){
+    const reader = new FileReader();
+    reader.onload = () => loadCSV(reader.result, f.name);
+    reader.readAsText(f, "utf-8");
+  }
+
+  $("search").addEventListener("input", renderAll);
+  $("filter").addEventListener("change", renderAll);
+  $("onlyExpired").addEventListener("change", renderAll);
+  $("monthSelect").addEventListener("change", (e) => {
+    state.selectedMonth = e.target.value;
+    renderAll();
+  });
+  $("btnExport").addEventListener("click", exportCSV);
+  $("btnLoad").addEventListener("click", () => fileInput.click());
+  $("btnReset").addEventListener("click", resetAll);
+
+  document.querySelectorAll("th[data-k]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.k;
+      if (state.sortKey === k) state.sortDir *= -1;
+      else { state.sortKey = k; state.sortDir = 1; }
+      renderAll();
+    });
+  });
+})();
+</script>
+</body>
+</html>
