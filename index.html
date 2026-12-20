@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Проверка окончаний подписок ТС ПИОТ</title>
+<title>Окончание подписок ТС ПИОТ</title>
 <style>
   :root{
     --bg:#ffffff; --panel:#ffffff; --panel2:#f7f9fc;
@@ -91,7 +91,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Проверка окончаний ФН и подписок</h1>
+  <h1>Окончание подписок ТС ПИОТ</h1>
   <div class="sub">Загрузите CSV — файл обрабатывается локально в браузере, никуда не отправляется</div>
 
   <div class="panel">
@@ -146,6 +146,8 @@
       <option value="problem">Проблемные (истекли + истекают в месяце)</option>
       <option value="expired">Только просроченные</option>
     </select>
+    <strong style="font-size:13px">Модель:</strong>
+    <select id="modelSelect"><option value="">Все модели</option></select>
     <input type="search" id="search" placeholder="Поиск (ИНН / организация / адрес)…" />
     <label class="muted" style="display:flex; gap:6px; align-items:center">
       <input type="checkbox" id="onlyExpired" /> Только просроченные
@@ -255,6 +257,7 @@
     $("fileInfo").textContent = name + " — записей: " + state.rows.length;
     $("btnExport").disabled = false;
     buildMonthSelect();
+    buildModelSelect();
     renderAll();
   }
 
@@ -276,10 +279,22 @@
     });
   }
 
+  function buildModelSelect(){
+    const sel = $("modelSelect");
+    const models = Array.from(new Set(state.rows.map(r => r.model).filter(Boolean))).sort();
+    sel.innerHTML = '<option value="">Все модели</option>';
+    models.forEach(m => {
+      const o = document.createElement("option");
+      o.value = m; o.textContent = m;
+      sel.appendChild(o);
+    });
+  }
+
   function applyFilters(){
     const q = $("search").value.trim().toLowerCase();
     const f = $("filter").value;
     const m = state.selectedMonth;
+    const model = $("modelSelect").value;
     const onlyExp = $("onlyExpired").checked;
     let out = state.rows.filter(r => {
       if (q){
@@ -287,6 +302,7 @@
         if (!hay.includes(q)) return false;
       }
       if (onlyExp && r._status !== "expired") return false;
+      if (model && r.model !== model) return false;
       if (m){
         const d = parseDate(r.licenseEnd);
         if (!d || monthKey(d) !== m) return false;
@@ -460,6 +476,7 @@
     $("filter").value = "all";
     $("onlyExpired").checked = false;
     $("monthSelect").value = "";
+    $("modelSelect").value = "";
     state.selectedMonth = "";
     state.sortKey = "date"; state.sortDir = 1;
     renderAll();
@@ -490,6 +507,7 @@
     state.selectedMonth = e.target.value;
     renderAll();
   });
+  $("modelSelect").addEventListener("change", renderAll);
   $("btnExport").addEventListener("click", exportCSV);
   $("btnLoad").addEventListener("click", () => fileInput.click());
   $("btnReset").addEventListener("click", resetAll);
