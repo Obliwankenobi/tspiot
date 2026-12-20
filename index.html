@@ -6,91 +6,173 @@
 <title>Отчёт: окончание подписки ТСПИОТ</title>
 <style>
   :root{
-    --bg:#0f172a; --panel:#111827; --panel2:#1f2937; --text:#e5e7eb;
-    --muted:#9ca3af; --accent:#38bdf8; --warn:#f59e0b; --crit:#ef4444;
-    --ok:#22c55e; --border:#374151;
+    --bg:#0b1020;
+    --bg2:#0f1628;
+    --panel:#111a2e;
+    --panel2:#16213a;
+    --text:#e8eefc;
+    --muted:#8fa0c0;
+    --accent:#5cc8ff;
+    --accent2:#7c5cff;
+    --warn:#ffb020;
+    --crit:#ff5c7a;
+    --ok:#3ddc97;
+    --border:#22304d;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box}
+  html,body{height:100%}
   body{
-    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-    background:var(--bg); color:var(--text); line-height:1.4;
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--text);
+    line-height:1.45;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(92,200,255,.12), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(124,92,255,.12), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    min-height:100vh;
   }
-  header{padding:20px 24px; border-bottom:1px solid var(--border);
-    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
-  h1{font-size:18px; margin:0}
-  .muted{color:var(--muted); font-size:13px}
-  main{padding:20px 24px; max-width:1400px; margin:0 auto}
-  .drop{
-    border:2px dashed var(--border); border-radius:12px; padding:28px;
-    text-align:center; background:var(--panel); cursor:pointer; transition:.15s;
+  .wrap{max-width:1400px; margin:0 auto; padding:24px 20px 40px}
+  header{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
   }
-  .drop.hover{border-color:var(--accent); background:#0b1220}
-  .drop input{display:none}
+  h1{font-size:20px; margin:0; letter-spacing:.2px}
+  .sub{color:var(--muted); font-size:13px; margin-top:4px}
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:16px;
+  }
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
   .btn{
-    display:inline-flex; align-items:center; gap:8px; padding:9px 14px;
-    border-radius:8px; border:1px solid var(--border); background:var(--panel2);
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 14px; border-radius:999px;
+    border:1px solid var(--border);
+    background:linear-gradient(180deg, var(--panel2), var(--panel));
     color:var(--text); cursor:pointer; font-size:14px;
+    transition:.15s ease;
   }
-  .btn:hover{border-color:var(--accent)}
-  .btn.primary{background:var(--accent); color:#001018; border-color:transparent; font-weight:600}
-  .btn:disabled{opacity:.5; cursor:not-allowed}
-  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0}
-  .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px}
-  .card .num{font-size:26px; font-weight:700; margin-top:4px}
+  .btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+  .btn.primary{
+    background:linear-gradient(180deg, var(--accent), #3aa8e0);
+    color:#04121e; border-color:transparent; font-weight:700;
+  }
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+
+  .drop{
+    border:2px dashed var(--border);
+    border-radius:14px;
+    padding:26px;
+    text-align:center;
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .drop.hover{border-color:var(--accent); background:rgba(92,200,255,.06)}
+  .drop input{display:none}
+  .drop .big{font-size:15px; font-weight:600; margin-bottom:6px}
+  .file-info{font-size:13px; color:var(--muted); margin-top:10px}
+
+  .cards{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:12px; margin:18px 0;
+  }
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+    border:1px solid var(--border);
+    border-radius:14px; padding:14px;
+    box-shadow:var(--shadow);
+  }
+  .card .label{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px}
+  .card .num{font-size:28px; font-weight:800; margin-top:6px}
   .card.crit .num{color:var(--crit)}
   .card.warn .num{color:var(--warn)}
   .card.ok .num{color:var(--ok)}
-  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0}
-  input[type="search"], select{
-    background:var(--panel2); color:var(--text); border:1px solid var(--border);
-    border-radius:8px; padding:8px 10px; font-size:14px; min-width:180px;
+
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    margin:14px 0;
   }
-  .table-wrap{overflow:auto; border:1px solid var(--border); border-radius:12px}
+  input[type="search"], select{
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:14px;
+    min-width:200px;
+    outline:none;
+    transition:.15s ease;
+  }
+  input[type="search"]:focus, select:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(92,200,255,.15)}
+  .muted{color:var(--muted); font-size:13px}
+
+  .table-wrap{
+    overflow:auto;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+    box-shadow:var(--shadow);
+  }
   table{border-collapse:collapse; width:100%; font-size:13px}
-  th,td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
-  th{background:var(--panel2); position:sticky; top:0; z-index:1; cursor:pointer; user-select:none}
+  th,td{padding:9px 12px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
+  th{
+    background:rgba(22,33,58,.9);
+    position:sticky; top:0; z-index:1;
+    cursor:pointer; user-select:none;
+    color:#cfe0ff; font-weight:600;
+  }
   th .arrow{opacity:.5; font-size:11px}
-  tr:hover td{background:#0b1220}
-  .pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600}
-  .pill.crit{background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.4)}
-  .pill.warn{background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.4)}
-  .pill.ok{background:rgba(34,197,94,.15); color:#86efac; border:1px solid rgba(34,197,94,.4)}
+  tr:hover td{background:rgba(92,200,255,.05)}
+  .pill{
+    display:inline-block; padding:2px 9px; border-radius:999px;
+    font-size:11px; font-weight:700;
+  }
+  .pill.crit{background:rgba(255,92,122,.15); color:#ffb3c1; border:1px solid rgba(255,92,122,.45)}
+  .pill.warn{background:rgba(255,176,32,.15); color:#ffd58a; border:1px solid rgba(255,176,32,.45)}
   .num-cell{text-align:right; font-variant-numeric:tabular-nums}
+  footer{padding:18px 0 0; color:var(--muted); font-size:12px; margin-top:24px}
   .hidden{display:none}
-  footer{padding:18px 24px; color:var(--muted); font-size:12px; border-top:1px solid var(--border); margin-top:30px}
-  .row{display:flex; gap:10px; flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Отчёт: окончание подписки ТСПИОТ</h1>
-    <div class="muted">Загрузите CSV выгрузки — отчёт строится локально в браузере</div>
-  </div>
-  <div class="row">
-    <button class="btn" id="btnDemo" type="button">Загрузить пример</button>
-    <button class="btn primary" id="btnExport" type="button" disabled>Скачать отчёт CSV</button>
-  </div>
-</header>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Отчёт: окончание подписки ТСПИОТ</h1>
+      <div class="sub">Загрузите CSV — файл обрабатывается локально в браузере, никуда не отправляется</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnLoad" type="button">📂 Загрузить файл</button>
+      <button class="btn primary" id="btnExport" type="button" disabled>Экспорт в CSV</button>
+    </div>
+  </header>
 
-<main>
-  <div class="drop" id="drop">
-    <input type="file" id="file" accept=".csv,text/csv" />
-    <div style="font-size:15px; font-weight:600; margin-bottom:6px">Перетащите CSV сюда или нажмите для выбора</div>
-    <div class="muted">Ожидаемые колонки: ИНН, Наименование клиента, Контактное лицо, Телефон, «Пакеты истекают», «Пакеты закончились», «Задач в работе», «Создать задач»</div>
+  <div class="panel">
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept=".csv,text/csv" />
+      <div class="big">Перетащите CSV сюда или нажмите для выбора</div>
+      <div class="muted">Формат: разделитель «;», кавычки «"», колонки: ИНН, Наименование клиента, Контактное лицо, Телефон, «Пакеты истекают», «Пакеты закончились», «Задач в работе», «Создать задач»</div>
+      <div class="file-info" id="fileInfo">файл не выбран</div>
+    </div>
   </div>
 
   <div class="cards" id="cards">
-    <div class="card crit"><div class="muted">Пакеты закончились</div><div class="num" id="cEnded">—</div></div>
-    <div class="card warn"><div class="muted">Пакеты истекают</div><div class="num" id="cExpiring">—</div></div>
-    <div class="card"><div class="muted">Всего клиентов в файле</div><div class="num" id="cTotal">—</div></div>
-    <div class="card"><div class="muted">Пакетов истекает (сумма)</div><div class="num" id="cExpSum">—</div></div>
-    <div class="card"><div class="muted">Пакетов закончилось (сумма)</div><div class="num" id="cEndSum">—</div></div>
-    <div class="card ok"><div class="muted">Задач в работе (у проблемных)</div><div class="num" id="cTasks">—</div></div>
+    <div class="card crit"><div class="label">Пакеты закончились</div><div class="num" id="cEnded">—</div></div>
+    <div class="card warn"><div class="label">Пакеты истекают</div><div class="num" id="cExpiring">—</div></div>
+    <div class="card"><div class="label">Всего клиентов в файле</div><div class="num" id="cTotal">—</div></div>
+    <div class="card"><div class="label">Пакетов истекает (сумма)</div><div class="num" id="cExpSum">—</div></div>
+    <div class="card"><div class="label">Пакетов закончилось (сумма)</div><div class="num" id="cEndSum">—</div></div>
+    <div class="card ok"><div class="label">Задач в работе (у проблемных)</div><div class="num" id="cTasks">—</div></div>
   </div>
 
   <div class="toolbar">
-    <input type="search" id="search" placeholder="Поиск: клиент, ИНН, контакт, телефон…" />
+    <input type="search" id="search" placeholder="Поиск (ИНН / организация / контакт / телефон)…" />
     <select id="filter">
       <option value="all">Все проблемные (истекают + закончились)</option>
       <option value="ended">Только «закончились»</option>
@@ -125,12 +207,12 @@
     </table>
   </div>
   <div class="muted" id="empty" style="margin-top:10px"></div>
-</main>
 
-<footer>
-  Логика отчёта: клиент попадает в отчёт, если «Пакеты истекают» &gt; 0 или «Пакеты закончились» &gt; 0.
-  Приоритет статуса: «закончились» → «истекают». Файл не загружается на сервер — всё считается в браузере.
-</footer>
+  <footer>
+    Логика отчёта: клиент попадает в отчёт, если «Пакеты истекают» &gt; 0 или «Пакеты закончились» &gt; 0.
+    Приоритет статуса: «закончились» → «истекают». Файл не загружается на сервер — всё считается в браузере.
+  </footer>
+</div>
 
 <script>
 (function(){
@@ -214,7 +296,7 @@
     return String(v || "").replace(/^'/, "").trim();
   }
 
-  function loadText(text){
+  function loadText(text, fileName){
     const rows = parseCSV(text);
     if (!rows.length) { alert("Файл пуст или не распознан."); return; }
     const header = rows[0];
@@ -246,6 +328,9 @@
       });
     }
     state.rows = data;
+    $("fileInfo").textContent = fileName
+      ? `Загружен файл: ${fileName} — строк: ${data.length}`
+      : `Строк: ${data.length}`;
     render();
   }
 
@@ -366,14 +451,27 @@
   }
 
   // ---------- События ----------
-  drop.addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", (e) => {
-    const f = e.target.files[0];
+  function handleFile(f){
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = () => loadText(String(reader.result));
+    reader.onload = () => loadText(String(reader.result), f.name);
+    reader.onerror = () => alert("Не удалось прочитать файл.");
     reader.readAsText(f, "utf-8");
+  }
+
+  $("btnLoad").addEventListener("click", () => fileInput.click());
+
+  drop.addEventListener("click", (e) => {
+    if (e.target === fileInput) return;
+    fileInput.click();
   });
+
+  fileInput.addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    handleFile(f);
+    fileInput.value = "";
+  });
+
   ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => {
     e.preventDefault(); drop.classList.add("hover");
   }));
@@ -382,10 +480,7 @@
   }));
   drop.addEventListener("drop", (e) => {
     const f = e.dataTransfer.files[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => loadText(String(reader.result));
-    reader.readAsText(f, "utf-8");
+    handleFile(f);
   });
 
   $("search").addEventListener("input", render);
@@ -405,22 +500,6 @@
     });
   });
   $("btnExport").addEventListener("click", exportCSV);
-
-  // ---------- Демо-данные (без ломающих кавычек) ----------
-  $("btnDemo").addEventListener("click", () => {
-    const demo = [
-      '"ИНН";"Наименование клиента";"Контактное лицо";"Телефон";"Не применены";"Автоактивированы";"Касс с ЕСМ";"Задач в работе";"Создать задач";"Пакеты истекают";"Пакеты закончились"',
-      "'3843003466';'ЧРПО';'Стрелочных Надежда Васильевна';'79086541021';'1';'0';'4';'0';'2';'0';'0'",
-      "'7536985200';'ЧГО ВДПО';'Вологдин Евгений Геннадьевич';'79144443525';'1';'0';'0';'0';'1';'0';'0'",
-      "'3812073921';'ООО ТИМБЕРМАШ БАЙКАЛ';'Болдаков Виктор Игоревич';'79025481512';'1';'0';'8';'4';'2';'0';'0'",
-      "'3811449875';'ООО ТВОЙ ДРУГ';'Бубнов Кирилл Александрович';'79647458863';'1';'0';'25';'0';'1';'0';'0'",
-      "'0323368881';'ООО БАРИС-ФУД';'Аюшиев Вячеслав Дашиевич';'79914270927';'2';'2';'44';'0';'37';'0';'0'",
-      "'0323108121';'ООО БАРИС-ПРОДУКТЫ';'Аюшиев Вячеслав Дашиевич';'79913694768';'0';'0';'21';'0';'16';'0';'0'",
-      "'3812079345';'ООО ЯНТАРЬ';'Баймашев Дмитрий Закарьевич';'79021751011';'0';'0';'90';'1';'0';'0';'0'",
-      "'0323417673';'ООО САГААН СЭСЭГ';'Шагдуржапова Чимидсо Дугарцыреновна';'79516233893';'0';'0';'1';'0';'1';'0';'0'"
-    ].join("\n");
-    loadText(demo);
-  });
 })();
 </script>
 </body>
