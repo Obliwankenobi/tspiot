@@ -3,141 +3,84 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Отчёт: окончание подписки ТСПИОТ</title>
+<title>Отчёт: окончание подписки ТСПИОТ (по дате лицензии)</title>
 <style>
   :root{
-    --bg:#0b1020;
-    --bg2:#0f1628;
-    --panel:#111a2e;
-    --panel2:#16213a;
-    --text:#e8eefc;
-    --muted:#8fa0c0;
-    --accent:#5cc8ff;
-    --accent2:#7c5cff;
-    --warn:#ffb020;
-    --crit:#ff5c7a;
-    --ok:#3ddc97;
-    --border:#22304d;
+    --bg:#0b1020; --bg2:#0f1628; --panel:#111a2e; --panel2:#16213a;
+    --text:#e8eefc; --muted:#8fa0c0; --accent:#5cc8ff; --accent2:#7c5cff;
+    --warn:#ffb020; --crit:#ff5c7a; --ok:#3ddc97; --border:#22304d;
     --shadow:0 10px 30px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
-    margin:0;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-    color:var(--text);
-    line-height:1.45;
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--text); line-height:1.45; min-height:100vh;
     background:
       radial-gradient(1200px 600px at 10% -10%, rgba(92,200,255,.12), transparent 60%),
       radial-gradient(900px 500px at 110% 10%, rgba(124,92,255,.12), transparent 60%),
       linear-gradient(180deg, var(--bg), var(--bg2));
-    min-height:100vh;
   }
   .wrap{max-width:1400px; margin:0 auto; padding:24px 20px 40px}
-  header{
-    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
-    margin-bottom:18px;
-  }
+  header{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:18px}
   h1{font-size:20px; margin:0; letter-spacing:.2px}
   .sub{color:var(--muted); font-size:13px; margin-top:4px}
   .panel{
     background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
-    border:1px solid var(--border);
-    border-radius:14px;
-    box-shadow:var(--shadow);
-    padding:16px;
+    border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:16px;
   }
   .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
   .btn{
-    display:inline-flex; align-items:center; gap:8px;
-    padding:9px 14px; border-radius:999px;
-    border:1px solid var(--border);
-    background:linear-gradient(180deg, var(--panel2), var(--panel));
-    color:var(--text); cursor:pointer; font-size:14px;
-    transition:.15s ease;
+    display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px;
+    border:1px solid var(--border); background:linear-gradient(180deg, var(--panel2), var(--panel));
+    color:var(--text); cursor:pointer; font-size:14px; transition:.15s ease;
   }
   .btn:hover{border-color:var(--accent); transform:translateY(-1px)}
-  .btn.primary{
-    background:linear-gradient(180deg, var(--accent), #3aa8e0);
-    color:#04121e; border-color:transparent; font-weight:700;
-  }
+  .btn.primary{background:linear-gradient(180deg, var(--accent), #3aa8e0); color:#04121e; border-color:transparent; font-weight:700}
   .btn.primary:hover{filter:brightness(1.05)}
   .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
-
   .drop{
-    border:2px dashed var(--border);
-    border-radius:14px;
-    padding:26px;
-    text-align:center;
+    border:2px dashed var(--border); border-radius:14px; padding:26px; text-align:center;
     background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
-    cursor:pointer;
-    transition:.15s ease;
+    cursor:pointer; transition:.15s ease;
   }
   .drop.hover{border-color:var(--accent); background:rgba(92,200,255,.06)}
   .drop input{display:none}
   .drop .big{font-size:15px; font-weight:600; margin-bottom:6px}
   .file-info{font-size:13px; color:var(--muted); margin-top:10px}
-
-  .cards{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-    gap:12px; margin:18px 0;
-  }
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0}
   .card{
     background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
-    border:1px solid var(--border);
-    border-radius:14px; padding:14px;
-    box-shadow:var(--shadow);
+    border:1px solid var(--border); border-radius:14px; padding:14px; box-shadow:var(--shadow);
   }
   .card .label{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px}
   .card .num{font-size:28px; font-weight:800; margin-top:6px}
   .card.crit .num{color:var(--crit)}
   .card.warn .num{color:var(--warn)}
   .card.ok .num{color:var(--ok)}
-
-  .toolbar{
-    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
-    margin:14px 0;
-  }
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0}
   input[type="search"], select{
-    background:var(--panel2);
-    color:var(--text);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:9px 12px;
-    font-size:14px;
-    min-width:200px;
-    outline:none;
-    transition:.15s ease;
+    background:var(--panel2); color:var(--text); border:1px solid var(--border);
+    border-radius:10px; padding:9px 12px; font-size:14px; min-width:200px; outline:none; transition:.15s ease;
   }
   input[type="search"]:focus, select:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(92,200,255,.15)}
   .muted{color:var(--muted); font-size:13px}
-
   .table-wrap{
-    overflow:auto;
-    border:1px solid var(--border);
-    border-radius:14px;
+    overflow:auto; border:1px solid var(--border); border-radius:14px;
     background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
     box-shadow:var(--shadow);
   }
   table{border-collapse:collapse; width:100%; font-size:13px}
   th,td{padding:9px 12px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
-  th{
-    background:rgba(22,33,58,.9);
-    position:sticky; top:0; z-index:1;
-    cursor:pointer; user-select:none;
-    color:#cfe0ff; font-weight:600;
-  }
+  th{background:rgba(22,33,58,.9); position:sticky; top:0; z-index:1; cursor:pointer; user-select:none; color:#cfe0ff; font-weight:600}
   th .arrow{opacity:.5; font-size:11px}
   tr:hover td{background:rgba(92,200,255,.05)}
-  .pill{
-    display:inline-block; padding:2px 9px; border-radius:999px;
-    font-size:11px; font-weight:700;
-  }
+  .pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700}
   .pill.crit{background:rgba(255,92,122,.15); color:#ffb3c1; border:1px solid rgba(255,92,122,.45)}
   .pill.warn{background:rgba(255,176,32,.15); color:#ffd58a; border:1px solid rgba(255,176,32,.45)}
+  .pill.ok{background:rgba(61,220,151,.15); color:#9ff0cf; border:1px solid rgba(61,220,151,.45)}
   .num-cell{text-align:right; font-variant-numeric:tabular-nums}
   footer{padding:18px 0 0; color:var(--muted); font-size:12px; margin-top:24px}
-  .hidden{display:none}
 </style>
 </head>
 <body>
@@ -148,7 +91,7 @@
       <div class="sub">Загрузите CSV — файл обрабатывается локально в браузере, никуда не отправляется</div>
     </div>
     <div class="row">
-      <button class="btn" id="btnLoad" type="button">📂 Загрузить файл</button>
+      <button class="btn" id="btnLoad" type="button">📂 Загрузить CSV</button>
       <button class="btn primary" id="btnExport" type="button" disabled>Экспорт в CSV</button>
     </div>
   </header>
@@ -157,32 +100,32 @@
     <div class="drop" id="drop">
       <input type="file" id="file" accept=".csv,text/csv" />
       <div class="big">Перетащите CSV сюда или нажмите для выбора</div>
-      <div class="muted">Формат: разделитель «;», кавычки «"», колонки: ИНН, Наименование клиента, Контактное лицо, Телефон, «Пакеты истекают», «Пакеты закончились», «Задач в работе», «Создать задач»</div>
+      <div class="muted">Ожидаемые колонки: «Наименование компании», «ИНН», «Модель», «Наименование кассы», «Регистрационный номер», «Номер фискального накопителя», «Срок окончания фискального накопителя», «Адрес», «Код действующей подписки», «Дата активации лицензии», «Дата окончания лицензии», «Статус ЕСМ»</div>
       <div class="file-info" id="fileInfo">файл не выбран</div>
     </div>
   </div>
 
-  <div class="cards" id="cards">
-    <div class="card crit"><div class="label">Пакеты закончились</div><div class="num" id="cEnded">—</div></div>
-    <div class="card warn"><div class="label">Пакеты истекают</div><div class="num" id="cExpiring">—</div></div>
-    <div class="card"><div class="label">Всего клиентов в файле</div><div class="num" id="cTotal">—</div></div>
-    <div class="card"><div class="label">Пакетов истекает (сумма)</div><div class="num" id="cExpSum">—</div></div>
-    <div class="card"><div class="label">Пакетов закончилось (сумма)</div><div class="num" id="cEndSum">—</div></div>
-    <div class="card ok"><div class="label">Задач в работе (у проблемных)</div><div class="num" id="cTasks">—</div></div>
+  <div class="cards">
+    <div class="card crit"><div class="label">Лицензия истекла</div><div class="num" id="cExpired">—</div></div>
+    <div class="card warn"><div class="label">Истекает в этом месяце</div><div class="num" id="cThisMonth">—</div></div>
+    <div class="card"><div class="label">Всего записей</div><div class="num" id="cTotal">—</div></div>
+    <div class="card"><div class="label">Уникальных компаний</div><div class="num" id="cCompanies">—</div></div>
+    <div class="card"><div class="label">Без даты окончания</div><div class="num" id="cNoDate">—</div></div>
+    <div class="card ok"><div class="label">Действующих лицензий</div><div class="num" id="cActive">—</div></div>
   </div>
 
   <div class="toolbar">
-    <input type="search" id="search" placeholder="Поиск (ИНН / организация / контакт / телефон)…" />
+    <input type="search" id="search" placeholder="Поиск (ИНН / компания / касса / адрес)…" />
     <select id="filter">
-      <option value="all">Все проблемные (истекают + закончились)</option>
-      <option value="ended">Только «закончились»</option>
-      <option value="expiring">Только «истекают»</option>
+      <option value="problem">Проблемные (истекли + истекают в месяце)</option>
+      <option value="expired">Только истекшие</option>
+      <option value="month">Только истекают в этом месяце</option>
+      <option value="all">Все записи</option>
     </select>
     <select id="sort">
-      <option value="status">Сортировка: статус</option>
-      <option value="ended">Сортировка: закончились ↓</option>
-      <option value="expiring">Сортировка: истекают ↓</option>
-      <option value="name">Сортировка: наименование</option>
+      <option value="date">Сортировка: дата окончания ↑</option>
+      <option value="dateDesc">Сортировка: дата окончания ↓</option>
+      <option value="company">Сортировка: компания</option>
     </select>
     <span class="muted" id="shownInfo"></span>
   </div>
@@ -192,15 +135,18 @@
       <thead>
         <tr>
           <th data-k="status">Статус <span class="arrow">↕</span></th>
-          <th data-k="name">Наименование клиента <span class="arrow">↕</span></th>
+          <th data-k="company">Наименование компании <span class="arrow">↕</span></th>
           <th data-k="inn">ИНН <span class="arrow">↕</span></th>
-          <th data-k="contact">Контактное лицо <span class="arrow">↕</span></th>
-          <th data-k="phone">Телефон <span class="arrow">↕</span></th>
-          <th data-k="expiring" class="num-cell">Истекают <span class="arrow">↕</span></th>
-          <th data-k="ended" class="num-cell">Закончились <span class="arrow">↕</span></th>
-          <th data-k="tasks" class="num-cell">Задач в работе <span class="arrow">↕</span></th>
-          <th data-k="create" class="num-cell">Создать задач <span class="arrow">↕</span></th>
-          <th data-k="cams" class="num-cell">Касс с ЕСМ <span class="arrow">↕</span></th>
+          <th data-k="model">Модель <span class="arrow">↕</span></th>
+          <th data-k="cashName">Наименование кассы <span class="arrow">↕</span></th>
+          <th data-k="regNumber">Рег. номер <span class="arrow">↕</span></th>
+          <th data-k="fn">Номер ФН <span class="arrow">↕</span></th>
+          <th data-k="fnEnd">Срок окончания ФН <span class="arrow">↕</span></th>
+          <th data-k="licenseEnd">Дата окончания лицензии <span class="arrow">↕</span></th>
+          <th data-k="licenseStart">Дата активации <span class="arrow">↕</span></th>
+          <th data-k="esm">Статус ЕСМ <span class="arrow">↕</span></th>
+          <th data-k="subCode">Код подписки <span class="arrow">↕</span></th>
+          <th data-k="address">Адрес <span class="arrow">↕</span></th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -209,8 +155,9 @@
   <div class="muted" id="empty" style="margin-top:10px"></div>
 
   <footer>
-    Логика отчёта: клиент попадает в отчёт, если «Пакеты истекают» &gt; 0 или «Пакеты закончились» &gt; 0.
-    Приоритет статуса: «закончились» → «истекают». Файл не загружается на сервер — всё считается в браузере.
+    Логика отчёта: дата окончания лицензии разбирается из формата ДД.ММ.ГГГГ.
+    «Истекла» — дата раньше сегодняшней, «истекает в этом месяце» — дата в текущем календарном месяце.
+    Файл не загружается на сервер.
   </footer>
 </div>
 
@@ -218,289 +165,14 @@
 (function(){
   "use strict";
 
-  const state = { rows: [], filtered: [], sortKey: "status", sortDir: -1 };
+  const state = { rows: [], filtered: [], sortKey: "date", sortDir: 1 };
 
   const $ = (id) => document.getElementById(id);
   const drop = $("drop"), fileInput = $("file");
 
-  // ---------- Парсер CSV (разделитель ; , поддержка кавычек и BOM) ----------
+  // ---------- Парсер CSV (разделитель ; , кавычки, BOM) ----------
   function parseCSV(text){
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     const rows = [];
     let row = [], cell = "", inQuotes = false;
-    for (let i = 0; i < text.length; i++){
-      const ch = text[i];
-      if (inQuotes){
-        if (ch === '"'){
-          if (text[i+1] === '"'){ cell += '"'; i++; }
-          else inQuotes = false;
-        } else cell += ch;
-      } else {
-        if (ch === '"') inQuotes = true;
-        else if (ch === ';'){ row.push(cell); cell = ""; }
-        else if (ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ""; }
-        else if (ch === '\r'){ /* skip */ }
-        else cell += ch;
-      }
-    }
-    if (cell.length || row.length){ row.push(cell); rows.push(row); }
-    return rows.filter(r => r.some(c => c.trim() !== ""));
-  }
-
-  function normHeader(s){
-    return String(s).toLowerCase()
-      .replace(/ё/g,"е")
-      .replace(/[^a-zа-я0-9]+/g,"")
-      .trim();
-  }
-
-  function buildHeaderMap(header){
-    const map = {};
-    header.forEach((h, i) => { map[normHeader(h)] = i; });
-    const find = (...keys) => {
-      for (const k of keys){
-        const nk = normHeader(k);
-        if (nk in map) return map[nk];
-      }
-      for (const k of keys){
-        const nk = normHeader(k);
-        for (const h in map){
-          if (h.includes(nk)) return map[h];
-        }
-      }
-      return -1;
-    };
-    return {
-      inn: find("ИНН"),
-      name: find("Наименование клиента", "Наименование"),
-      contact: find("Контактное лицо", "Контакт"),
-      phone: find("Телефон"),
-      expiring: find("Пакеты истекают", "истекают"),
-      ended: find("Пакеты закончились", "закончились"),
-      tasks: find("Задач в работе", "Задач"),
-      create: find("Создать задач", "Создать"),
-      cams: find("Касс с ЕСМ", "ЕСМ"),
-      notApplied: find("Не применены"),
-      autoActivated: find("Автоактивированы")
-    };
-  }
-
-  function toInt(v){
-    if (v === undefined || v === null) return 0;
-    const s = String(v).replace(/\s/g,"").replace(",",".").replace(/[^\d.-]/g,"");
-    const n = parseFloat(s);
-    return Number.isFinite(n) ? Math.round(n) : 0;
-  }
-
-  function cleanPhone(v){
-    return String(v || "").replace(/^'/, "").trim();
-  }
-
-  function loadText(text, fileName){
-    const rows = parseCSV(text);
-    if (!rows.length) { alert("Файл пуст или не распознан."); return; }
-    const header = rows[0];
-    const map = buildHeaderMap(header);
-    if (map.name === -1 && map.inn === -1){
-      alert("Не найдены колонки «Наименование клиента» / «ИНН». Проверьте формат файла.");
-      return;
-    }
-    const data = [];
-    for (let r = 1; r < rows.length; r++){
-      const row = rows[r];
-      const get = (idx) => idx >= 0 ? (row[idx] ?? "") : "";
-      const name = String(get(map.name)).trim();
-      const inn = String(get(map.inn)).replace(/^'/, "").trim();
-      if (!name && !inn) continue;
-      const expiring = toInt(get(map.expiring));
-      const ended = toInt(get(map.ended));
-      const tasks = toInt(get(map.tasks));
-      const create = toInt(get(map.create));
-      const cams = toInt(get(map.cams));
-      let status = "ok";
-      if (ended > 0) status = "crit";
-      else if (expiring > 0) status = "warn";
-      data.push({
-        inn, name,
-        contact: String(get(map.contact)).trim(),
-        phone: cleanPhone(get(map.phone)),
-        expiring, ended, tasks, create, cams, status
-      });
-    }
-    state.rows = data;
-    $("fileInfo").textContent = fileName
-      ? `Загружен файл: ${fileName} — строк: ${data.length}`
-      : `Строк: ${data.length}`;
-    render();
-  }
-
-  // ---------- Рендер ----------
-  function matches(r, q){
-    if (!q) return true;
-    const s = (r.name + " " + r.inn + " " + r.contact + " " + r.phone).toLowerCase();
-    return s.includes(q);
-  }
-
-  function statusWeight(r){
-    return r.status === "crit" ? 2 : r.status === "warn" ? 1 : 0;
-  }
-
-  function applyFilters(){
-    const q = $("search").value.trim().toLowerCase();
-    const f = $("filter").value;
-    let list = state.rows.filter(r => matches(r, q));
-    if (f === "ended") list = list.filter(r => r.ended > 0);
-    else if (f === "expiring") list = list.filter(r => r.expiring > 0 && r.ended === 0);
-    else list = list.filter(r => r.ended > 0 || r.expiring > 0);
-    return list;
-  }
-
-  function sortList(list){
-    const k = state.sortKey, dir = state.sortDir;
-    return list.slice().sort((a, b) => {
-      let va, vb;
-      if (k === "status"){ va = statusWeight(a); vb = statusWeight(b); }
-      else if (k === "name"){ va = a.name.toLowerCase(); vb = b.name.toLowerCase(); }
-      else if (k === "inn"){ va = a.inn; vb = b.inn; }
-      else if (k === "contact"){ va = (a.contact||"").toLowerCase(); vb = (b.contact||"").toLowerCase(); }
-      else if (k === "phone"){ va = a.phone; vb = b.phone; }
-      else { va = a[k] || 0; vb = b[k] || 0; }
-      if (va < vb) return -1 * dir;
-      if (va > vb) return 1 * dir;
-      return 0;
-    });
-  }
-
-  function esc(s){
-    return String(s ?? "").replace(/[&<>"']/g, c => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    }[c]));
-  }
-
-  function render(){
-    const problem = state.rows.filter(r => r.ended > 0 || r.expiring > 0);
-    $("cEnded").textContent = state.rows.filter(r => r.ended > 0).length;
-    $("cExpiring").textContent = state.rows.filter(r => r.expiring > 0 && r.ended === 0).length;
-    $("cTotal").textContent = state.rows.length;
-    $("cExpSum").textContent = state.rows.reduce((s,r)=>s+r.expiring,0);
-    $("cEndSum").textContent = state.rows.reduce((s,r)=>s+r.ended,0);
-    $("cTasks").textContent = problem.reduce((s,r)=>s+r.tasks,0);
-    $("btnExport").disabled = problem.length === 0;
-
-    let list = applyFilters();
-    list = sortList(list);
-    state.filtered = list;
-
-    const tbody = $("tbody");
-    tbody.innerHTML = "";
-    const frag = document.createDocumentFragment();
-    for (const r of list){
-      const tr = document.createElement("tr");
-      const badge = r.status === "crit"
-        ? '<span class="pill crit">закончились</span>'
-        : '<span class="pill warn">истекают</span>';
-      tr.innerHTML = `
-        <td>${badge}</td>
-        <td>${esc(r.name)}</td>
-        <td>${esc(r.inn)}</td>
-        <td>${esc(r.contact)}</td>
-        <td>${esc(r.phone)}</td>
-        <td class="num-cell">${r.expiring}</td>
-        <td class="num-cell">${r.ended}</td>
-        <td class="num-cell">${r.tasks}</td>
-        <td class="num-cell">${r.create}</td>
-        <td class="num-cell">${r.cams}</td>`;
-      frag.appendChild(tr);
-    }
-    tbody.appendChild(frag);
-
-    $("shownInfo").textContent = `Показано: ${list.length} из ${problem.length} проблемных`;
-    $("empty").textContent = list.length ? "" : (state.rows.length ? "Нет строк по выбранному фильтру." : "");
-  }
-
-  // ---------- Экспорт CSV ----------
-  function exportCSV(){
-    const list = state.filtered.length ? state.filtered : sortList(applyFilters());
-    if (!list.length){ alert("Нет данных для экспорта."); return; }
-    const cols = [
-      ["Статус", r => r.status === "crit" ? "Пакеты закончились" : "Пакеты истекают"],
-      ["Наименование клиента", r => r.name],
-      ["ИНН", r => r.inn],
-      ["Контактное лицо", r => r.contact],
-      ["Телефон", r => r.phone],
-      ["Пакеты истекают", r => r.expiring],
-      ["Пакеты закончились", r => r.ended],
-      ["Задач в работе", r => r.tasks],
-      ["Создать задач", r => r.create],
-      ["Касс с ЕСМ", r => r.cams]
-    ];
-    const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const lines = [cols.map(c => q(c[0])).join(";")];
-    for (const r of list) lines.push(cols.map(c => q(c[1](r))).join(";"));
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const d = new Date();
-    const stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-    a.href = url;
-    a.download = `tspiot-expiry-report-${stamp}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  // ---------- События ----------
-  function handleFile(f){
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => loadText(String(reader.result), f.name);
-    reader.onerror = () => alert("Не удалось прочитать файл.");
-    reader.readAsText(f, "utf-8");
-  }
-
-  $("btnLoad").addEventListener("click", () => fileInput.click());
-
-  drop.addEventListener("click", (e) => {
-    if (e.target === fileInput) return;
-    fileInput.click();
-  });
-
-  fileInput.addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    handleFile(f);
-    fileInput.value = "";
-  });
-
-  ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => {
-    e.preventDefault(); drop.classList.add("hover");
-  }));
-  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => {
-    e.preventDefault(); drop.classList.remove("hover");
-  }));
-  drop.addEventListener("drop", (e) => {
-    const f = e.dataTransfer.files[0];
-    handleFile(f);
-  });
-
-  $("search").addEventListener("input", render);
-  $("filter").addEventListener("change", render);
-  $("sort").addEventListener("change", (e) => {
-    const v = e.target.value;
-    state.sortKey = v;
-    state.sortDir = (v === "name" || v === "inn") ? 1 : -1;
-    render();
-  });
-  document.querySelectorAll("#tbl th").forEach(th => {
-    th.addEventListener("click", () => {
-      const k = th.dataset.k;
-      if (state.sortKey === k) state.sortDir *= -1;
-      else { state.sortKey = k; state.sortDir = (k === "name" || k === "inn" || k === "contact" || k === "phone") ? 1 : -1; }
-      render();
-    });
-  });
-  $("btnExport").addEventListener("click", exportCSV);
-})();
-</script>
-</body>
-</html>
+    for (let i = 0; i < text.length;
