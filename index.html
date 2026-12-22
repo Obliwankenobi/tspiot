@@ -446,22 +446,44 @@
     renderTable();
   }
 
-  function exportCSV(){
+    function exportCSV(){
     applyFilters();
     const rows = state.filtered;
     const head = ["Статус","Наименование компании","ИНН","Модель","Наименование кассы","Рег. номер","Номер ФН","Срок окончания ФН","Дата окончания лицензии","Дата активации","Статус ЕСМ","Код подписки","Адрес"];
     const statusText = (s) => s === "expired" ? "истекла" : s === "thisMonth" ? "истекает" : s === "active" ? "действует" : "нет даты";
+
+    // Принудительно текстовый формат для ID-полей, чтобы Excel не терял цифры и ведущие нули
+    const asText = (v) => {
+      v = (v ?? "").toString();
+      if (v === "") return "";
+      return '="' + v.replace(/"/g, '""') + '"';
+    };
+    // Обычное экранирование для остальных полей
     const esc = (v) => {
       v = (v ?? "").toString();
       return /[";\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
     };
+
     const lines = [head.map(esc).join(";")];
     rows.forEach(r => {
-      lines.push([
-        statusText(r._status), r.company, r.inn, r.model, r.cashName, r.regNumber,
-        r.fn, r.fnEnd, r.licenseEnd, r.licenseStart, r.esm, r.subCode, r.address
-      ].map(esc).join(";"));
+      const cells = [
+        statusText(r._status),   // Статус
+        esc(r.company),          // Компания
+        asText(r.inn),           // ИНН — текст
+        esc(r.model),            // Модель
+        esc(r.cashName),         // Касса
+        asText(r.regNumber),     // Рег. номер — текст
+        asText(r.fn),            // Номер ФН — текст
+        esc(r.fnEnd),            // Срок ФН (дата)
+        esc(r.licenseEnd),       // Дата окончания (дата)
+        esc(r.licenseStart),     // Дата активации (дата)
+        esc(r.esm),              // Статус ЕСМ
+        asText(r.subCode),       // Код подписки — текст
+        esc(r.address)           // Адрес
+      ];
+      lines.push(cells.join(";"));
     });
+
     const csv = "\uFEFF" + lines.join("\r\n");
     const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
     const a = document.createElement("a");
