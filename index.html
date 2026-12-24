@@ -57,8 +57,12 @@
   }
   input[type="search"]:focus, select:focus{border-color:var(--accent)}
   .muted{color:var(--muted); font-size:13px}
-  .table-wrap{overflow:auto; border:1px solid var(--border); border-radius:10px; background:#fff}
-  table{border-collapse:collapse; width:100%; font-size:13px}
+
+  .table-wrap{
+    overflow-x:auto; overflow-y:auto; max-width:100%; max-height:70vh;
+    border:1px solid var(--border); border-radius:10px; background:#fff;
+  }
+  table{border-collapse:collapse; width:max-content; min-width:100%; font-size:13px}
   th,td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap}
   th{background:var(--panel2); position:sticky; top:0; z-index:1; cursor:pointer; color:#374151; font-weight:600}
   tr:hover td{background:#f9fafb}
@@ -75,9 +79,12 @@
   .chart-box h3{margin:0 0 10px; font-size:14px; color:#374151; font-weight:600}
   .bars{display:flex; align-items:flex-end; gap:6px; height:170px; padding-top:8px}
   .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0}
-  .bar{width:100%; max-width:26px; background:var(--accent); border-radius:4px 4px 0 0; cursor:pointer}
+  .bar{width:100%; max-width:26px; background:var(--accent); border-radius:4px 4px 0 0; cursor:pointer; transition:.12s}
   .bar.warn{background:#f59e0b}
   .bar.crit{background:#ef4444}
+  .bar-col.selected .bar{background:#1d4ed8; box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+  .bar-col.selected .bar-val{color:#1d4ed8; font-weight:700}
+  .bar-col.selected .bar-lbl{color:#1d4ed8; font-weight:600}
   .bar-val{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
   .bar-lbl{font-size:10px; color:var(--muted); white-space:nowrap; transform:rotate(-45deg);
     transform-origin:center; height:34px; display:flex; align-items:flex-end}
@@ -87,6 +94,8 @@
   .plan-table td.num{text-align:right; font-variant-numeric:tabular-nums}
   .plan-month{cursor:pointer}
   .plan-month:hover{background:#f9fafb}
+  .plan-month.selected{background:#eef4ff}
+  .plan-month.selected td{font-weight:700; color:#1d4ed8}
 </style>
 </head>
 <body>
@@ -98,14 +107,23 @@
     <div class="row" style="margin-bottom:10px">
       <strong style="font-size:13px">Загрузка данных:</strong>
       <button class="btn" id="btnLoad" type="button">📂 Загрузить CSV</button>
+      <button class="btn" id="btnLoadPhones" type="button">📞 Загрузить телефоны</button>
       <button class="btn" id="btnReset" type="button">Сбросить</button>
       <button class="btn primary" id="btnExport" type="button" disabled>Экспорт в CSV</button>
     </div>
-    <div class="drop" id="drop">
-      <input type="file" id="file" accept=".csv,text/csv" />
-      <div class="big">Перетащите CSV сюда или нажмите для выбора</div>
-      <div class="muted">Колонки: «Наименование компании», «ИНН», «Модель», «Наименование кассы», «Регистрационный номер», «Номер фискального накопителя», «Срок окончания фискального накопителя», «Адрес», «Код действующей подписки», «Дата активации лицензии», «Дата окончания лицензии», «Статус ЕСМ»</div>
-      <div class="file-info" id="fileInfo">файл не выбран</div>
+    <div class="row" style="gap:12px">
+      <div class="drop" id="drop" style="flex:1; min-width:280px">
+        <input type="file" id="file" accept=".csv,text/csv" />
+        <div class="big">Перетащите CSV с лицензиями сюда или нажмите</div>
+        <div class="muted">Колонки: «Наименование компании», «ИНН», «Модель», «Наименование кассы», «Регистрационный номер», «Номер фискального накопителя», «Срок окончания фискального накопителя», «Адрес», «Код действующей подписки», «Дата активации лицензии», «Дата окончания лицензии», «Статус ЕСМ»</div>
+        <div class="file-info" id="fileInfo">файл не выбран</div>
+      </div>
+      <div class="drop" id="dropPhones" style="flex:1; min-width:280px">
+        <input type="file" id="filePhones" accept=".csv,text/csv" />
+        <div class="big">Перетащите CSV с контактами сюда или нажмите</div>
+        <div class="muted">Колонки: «ИНН», «Наименование клиента», «Контактное лицо», «Телефон» (и др.)</div>
+        <div class="file-info" id="filePhonesInfo">файл не выбран</div>
+      </div>
     </div>
   </div>
 
@@ -162,6 +180,7 @@
           <th data-k="status">Статус <span class="arrow">↕</span></th>
           <th data-k="company">Наименование компании <span class="arrow">↕</span></th>
           <th data-k="inn">ИНН <span class="arrow">↕</span></th>
+          <th data-k="phone">Телефон <span class="arrow">↕</span></th>
           <th data-k="model">Модель <span class="arrow">↕</span></th>
           <th data-k="cashName">Наименование кассы <span class="arrow">↕</span></th>
           <th data-k="regNumber">Рег. номер <span class="arrow">↕</span></th>
@@ -189,10 +208,11 @@
 (function(){
   "use strict";
 
-  const state = { rows: [], filtered: [], sortKey: "date", sortDir: 1, selectedMonth: "" };
+  const state = { rows: [], filtered: [], sortKey: "date", sortDir: 1, selectedMonth: "", phones: {} };
 
   const $ = (id) => document.getElementById(id);
   const drop = $("drop"), fileInput = $("file");
+  const dropPhones = $("dropPhones"), filePhonesInput = $("filePhones");
 
   function parseCSV(text){
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
@@ -230,9 +250,10 @@
     const names = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
     return names[+m-1] + " " + y;
   }
+  function clean(v){ return (v ?? "").toString().replace(/^['"\s]+/, "").replace(/["\s]+$/, "").trim(); }
 
   function normRow(r){
-    const get = (i) => (r[i] ?? "").toString().replace(/^'/, "").trim();
+    const get = (i) => clean(r[i]);
     return {
       company: get(0), inn: get(1), model: get(2), cashName: get(3),
       regNumber: get(4), fn: get(5), fnEnd: get(6), address: get(8),
@@ -249,6 +270,8 @@
     return "active";
   }
 
+  function normInn(v){ return clean(v).replace(/\s/g,""); }
+
   function loadCSV(text, name){
     const rows = parseCSV(text);
     if (!rows.length) return;
@@ -258,7 +281,38 @@
     $("btnExport").disabled = false;
     buildMonthSelect();
     buildModelSelect();
+    applyPhonesToRows();
     renderAll();
+  }
+
+  // -------- Телефоны --------
+  function loadPhones(text, name){
+    const rows = parseCSV(text);
+    if (!rows.length) return;
+    const header = rows[0].map(h => h.trim().toLowerCase());
+    const iInn = header.findIndex(h => h.includes("инн"));
+    let iPhone = header.findIndex(h => h.includes("телефон"));
+    if (iPhone < 0) iPhone = header.findIndex(h => h.includes("phone") || h.includes("тел"));
+    if (iInn < 0 || iPhone < 0){
+      alert("В файле контактов не найдены колонки «ИНН» и/или «Телефон»");
+      return;
+    }
+    let cnt = 0;
+    rows.slice(1).forEach(r => {
+      const inn = normInn(r[iInn]);
+      const phone = clean(r[iPhone]);
+      if (inn){ state.phones[inn] = phone; cnt++; }
+    });
+    $("filePhonesInfo").textContent = name + " — контактов: " + cnt;
+    applyPhonesToRows();
+    renderAll();
+  }
+
+  function applyPhonesToRows(){
+    state.rows.forEach(r => {
+      const inn = normInn(r.inn);
+      r.phone = state.phones[inn] || r.phone || "";
+    });
   }
 
   function monthKeys(){
@@ -298,7 +352,7 @@
     const onlyExp = $("onlyExpired").checked;
     let out = state.rows.filter(r => {
       if (q){
-        const hay = [r.company, r.inn, r.cashName, r.address, r.regNumber, r.fn].join(" ").toLowerCase();
+        const hay = [r.company, r.inn, r.cashName, r.address, r.regNumber, r.fn, r.phone].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (onlyExp && r._status !== "expired") return false;
@@ -363,7 +417,7 @@
       const v = counts[k];
       const h = Math.max(4, Math.round(v / max * 150));
       const col = document.createElement("div");
-      col.className = "bar-col";
+      col.className = "bar-col" + (state.selectedMonth === k ? " selected" : "");
       const bar = document.createElement("div");
       bar.className = "bar" + (k === monthKey(new Date()) ? " warn" : "");
       bar.style.height = h + "px";
@@ -395,7 +449,7 @@
     tb.innerHTML = "";
     keys.forEach(k => {
       const tr = document.createElement("tr");
-      tr.className = "plan-month";
+      tr.className = "plan-month" + (state.selectedMonth === k ? " selected" : "");
       tr.innerHTML = `<td>${monthLabel(k)}</td><td class="num">${map[k].count}</td><td class="num">${map[k].companies.size}</td>`;
       tr.addEventListener("click", () => {
         state.selectedMonth = (state.selectedMonth === k) ? "" : k;
@@ -422,6 +476,7 @@
         <td>${statusPill(r._status)}</td>
         <td>${r.company}</td>
         <td>${r.inn}</td>
+        <td>${r.phone || ""}</td>
         <td>${r.model}</td>
         <td>${r.cashName}</td>
         <td>${r.regNumber}</td>
@@ -446,44 +501,40 @@
     renderTable();
   }
 
-    function exportCSV(){
+  function exportCSV(){
     applyFilters();
     const rows = state.filtered;
-    const head = ["Статус","Наименование компании","ИНН","Модель","Наименование кассы","Рег. номер","Номер ФН","Срок окончания ФН","Дата окончания лицензии","Дата активации","Статус ЕСМ","Код подписки","Адрес"];
+    const head = ["Статус","Наименование компании","ИНН","Телефон","Модель","Наименование кассы","Рег. номер","Номер ФН","Срок окончания ФН","Дата окончания лицензии","Дата активации","Статус ЕСМ","Код подписки","Адрес"];
     const statusText = (s) => s === "expired" ? "истекла" : s === "thisMonth" ? "истекает" : s === "active" ? "действует" : "нет даты";
-
-    // Принудительно текстовый формат для ID-полей, чтобы Excel не терял цифры и ведущие нули
     const asText = (v) => {
       v = (v ?? "").toString();
       if (v === "") return "";
       return '="' + v.replace(/"/g, '""') + '"';
     };
-    // Обычное экранирование для остальных полей
     const esc = (v) => {
       v = (v ?? "").toString();
       return /[";\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
     };
-
     const lines = [head.map(esc).join(";")];
     rows.forEach(r => {
       const cells = [
-        statusText(r._status),   // Статус
-        esc(r.company),          // Компания
-        asText(r.inn),           // ИНН — текст
-        esc(r.model),            // Модель
-        esc(r.cashName),         // Касса
-        asText(r.regNumber),     // Рег. номер — текст
-        asText(r.fn),            // Номер ФН — текст
-        esc(r.fnEnd),            // Срок ФН (дата)
-        esc(r.licenseEnd),       // Дата окончания (дата)
-        esc(r.licenseStart),     // Дата активации (дата)
-        esc(r.esm),              // Статус ЕСМ
-        asText(r.subCode),       // Код подписки — текст
-        esc(r.address)           // Адрес
+        statusText(r._status),
+        esc(r.company),
+        asText(r.inn),
+        asText(r.phone),
+        esc(r.model),
+        esc(r.cashName),
+        asText(r.regNumber),
+        asText(r.fn),
+        esc(r.fnEnd),
+        esc(r.licenseEnd),
+        esc(r.licenseStart),
+        esc(r.esm),
+        asText(r.subCode),
+        esc(r.address)
       ];
       lines.push(cells.join(";"));
     });
-
     const csv = "\uFEFF" + lines.join("\r\n");
     const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
     const a = document.createElement("a");
@@ -504,23 +555,33 @@
     renderAll();
   }
 
-  drop.addEventListener("click", () => fileInput.click());
-  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("hover"); });
-  drop.addEventListener("dragleave", () => drop.classList.remove("hover"));
-  drop.addEventListener("drop", (e) => {
-    e.preventDefault(); drop.classList.remove("hover");
-    const f = e.dataTransfer.files[0];
-    if (f) readFile(f);
-  });
-  fileInput.addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    if (f) readFile(f);
-  });
-  function readFile(f){
+  function wireDrop(dropEl, inputEl, cb){
+    dropEl.addEventListener("click", () => inputEl.click());
+    dropEl.addEventListener("dragover", (e) => { e.preventDefault(); dropEl.classList.add("hover"); });
+    dropEl.addEventListener("dragleave", () => dropEl.classList.remove("hover"));
+    dropEl.addEventListener("drop", (e) => {
+      e.preventDefault(); dropEl.classList.remove("hover");
+      const f = e.dataTransfer.files[0];
+      if (f) cb(f);
+    });
+    inputEl.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f) cb(f);
+    });
+  }
+  function readFile(f, cb){
     const reader = new FileReader();
-    reader.onload = () => loadCSV(reader.result, f.name);
+    reader.onload = () => cb(reader.result, f.name);
     reader.readAsText(f, "utf-8");
   }
+
+  wireDrop(drop, fileInput, (f) => readFile(f, loadCSV));
+  wireDrop(dropPhones, filePhonesInput, (f) => readFile(f, loadPhones));
+
+  $("btnLoad").addEventListener("click", () => fileInput.click());
+  $("btnLoadPhones").addEventListener("click", () => filePhonesInput.click());
+  $("btnExport").addEventListener("click", exportCSV);
+  $("btnReset").addEventListener("click", resetAll);
 
   $("search").addEventListener("input", renderAll);
   $("filter").addEventListener("change", renderAll);
@@ -530,9 +591,6 @@
     renderAll();
   });
   $("modelSelect").addEventListener("change", renderAll);
-  $("btnExport").addEventListener("click", exportCSV);
-  $("btnLoad").addEventListener("click", () => fileInput.click());
-  $("btnReset").addEventListener("click", resetAll);
 
   document.querySelectorAll("th[data-k]").forEach(th => {
     th.addEventListener("click", () => {
